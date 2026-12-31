@@ -1,0 +1,25 @@
+{
+ "name": "Koca Balık: Dev Balık Çekme ve Doğrama Oyunu",
+ "short_name": "Koca Balık",
+ "description": "Kutup ayısıyla buzlu denizden dev balıkları halatla karaya çek, lazerle doğrat, dilimleri sat ve limanını büyüt. Tarayıcıda ücretsiz 3D oyun.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#7cc4e0",
+ "theme_color": "#0f7fb4",
+ "lang": "tr",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
