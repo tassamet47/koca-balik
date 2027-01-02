@@ -33,10 +33,11 @@ export class Liman {
   kap_() { const p = this.pence; if (this.cek || p.d !== 'gez' || !this.bolgede() || this.a.dus > 0) return false; if (this.ray.length >= 3) { this.de('raydolu'); return false; } p.d = 'in'; p.t = 0; this.de('in'); return true; }
   adim(dt, gx, gz) { // gx,gz: dünya yönünde istek
     this.t += dt; const S = this.S, a = this.a; S.sure += dt; const g = Math.hypot(gx, gz); if (g > 1) { gx /= g; gz /= g; }
-    if (a.dus > 0) { a.dus -= dt; gx = gz = 0; } const yuk = this.sirt.length / this.kap;
-    if (this.cek) this.cekis(dt, gx, gz, g); else { const h = HIZ[S.s.cizme] * (1 - .1 * yuk), k = 1 - Math.exp(-dt * 13); a.vx = lp(a.vx || 0, gx * h, k); a.vz = lp(a.vz || 0, gz * h, k); a.x += a.vx * dt; a.z += a.vz * dt; a.hiz = Math.hypot(a.vx, a.vz); if (g > .1) { a.yx = gx; a.yz = gz; } this.carp(a); }
+    if (a.dus > 0) { a.dus -= dt; gx = gz = 0; }
+    if (this.cek) this.cekis(dt, gx, gz, g); else this.yuru(dt, gx, gz, g);
     this.denizAdim(dt); this.penceAdim(dt); this.kesim(dt); this.yiginAdim(dt); this.topla(dt); this.satis(dt); this.pedler(dt); this.fokAdim(dt); this.tutsu(dt);
   }
+  yuru(dt, gx, gz, g) { const S = this.S, a = this.a, yuk = this.sirt.length / this.kap, h = HIZ[S.s.cizme] * (1 - .1 * yuk), k = 1 - Math.exp(-dt * 13); a.vx = lp(a.vx || 0, gx * h, k); a.vz = lp(a.vz || 0, gz * h, k); a.x += a.vx * dt; a.z += a.vz * dt; a.hiz = Math.hypot(a.vx, a.vz); if (g > .1) { a.yx = gx; a.yz = gz; } this.carp(a); }
   carp(a) { a.x = cl(a.x, .35, EN - .55); a.z = cl(a.z, this.z0 + .5, ON - .5); const it = (x, z, r) => { const dx = a.x - x, dz = a.z - z, d = Math.hypot(dx, dz) || 1e-3; if (d < r) { a.x = x + dx / d * r; a.z = z + dz / d * r; } }, ku = (x, z, w, h) => { const dx = a.x - x, dz = a.z - z, ox = w - Math.abs(dx), oz = h - Math.abs(dz); if (ox > 0 && oz > 0) { if (ox < oz) a.x += Math.sign(dx) * ox; else a.z += Math.sign(dz) * oz; } }; it(VINC.x, VINC.z, 1); ku(TEZ.x + .2, TEZ.z, .85, 1.5); if (this.S.s.kurye) ku(KUR.x, KUR.z + .2, 1.5, .8); if (this.S.s.iskele) ku(TUT.x, TUT.z, 1.7, 1.7); a.x = cl(a.x, .35, EN - .55); a.z = cl(a.z, this.z0 + .5, ON - .5); }
   denizAdim(dt) { for (let i = this.balik.length - 1; i >= 0; i--) { const b = this.balik[i]; b.k = Math.max(0, b.k - dt); b.f += dt; b.z += b.y * b.h * (b.k > 0 ? 3.2 : 1) * dt; if (b.s === EFSANE && this.guc > 7 && (b.y > 0 ? b.z > 3 : b.z < -11)) { b.y = -b.y; continue; } if (b.y > 0 ? b.z > 17 : b.z < -23) { if (b.s === EFSANE) b.y = -b.y; else { this.balik.splice(i, 1); this.dogur(); } } } }
   penceAdim(dt) {
@@ -53,8 +54,10 @@ export class Liman {
     const cir = c.d === 'cirpin'; let v = 0; if (asil) v = (cir ? .02 : .62 / (.55 + c.r)) + (c.asil > 0 ? .5 : 0); else if (cir) v = -.13 * c.r; if (imk) v = Math.min(v, .02); c.p = cl(c.p + v * dt * (T.m > 10 ? .62 : 1));
     const h = asil ? (cir ? (1.1 + .65 * c.r) * (this.S.tut.reduce((x, y) => x + y, 0) < 3 ? .5 : 1) : c.d === 'uyari' ? .12 : c.g > .3 * c.r ? -.3 : .5 * c.r) + (imk ? .5 : 0) : -1.3; c.g = cl(c.g + h * dt); if (c.g > .72) c.temiz = 0;
     c.v = v; const hx = lp(2.2, 8, c.p), k = 1 - Math.exp(-dt * 9); a.hiz = Math.abs(v) * 6; a.x = lp(a.x, hx, k); a.z = lp(a.z, lp(cl(c.z, -7, 1), INIS.z, c.p), k); a.yx = -1; a.yz = 0; a.vx = a.vz = 0;
-    const p = this.pence, q = this.baligin(c); p.x = q.x; p.z = q.z; p.y = q.y;
-    if (c.g >= 1) { this.cek = null; a.dus = .9; p.d = 'kalk'; p.t = 0; this.S.kac++; this.de('koptu', { s: c.b.s, x: q.x, z: q.z, imk }); const b = c.b; b.k = 2.5; b.x = -lp(...TUR[b.s].d, this.R()); b.z = c.z; this.balik.push(b); if (b.s !== EFSANE) { const i = this.balik.findIndex(o => o !== b && o.s !== EFSANE); if (i >= 0 && this.balik.length > 11) this.balik.splice(i, 1); } return; }
+    const p = this.pence, q = this.baligin(c); p.x = q.x; p.z = q.z; p.y = q.y; this.cekSon(c, T, q, imk);
+  }
+  cekSon(c, T, q, imk) {
+    const p = this.pence, a = this.a; if (c.g >= 1) { this.cek = null; a.dus = .9; p.d = 'kalk'; p.t = 0; this.S.kac++; this.de('koptu', { s: c.b.s, x: q.x, z: q.z, imk }); const b = c.b; b.k = 2.5; b.x = -lp(...TUR[b.s].d, this.R()); b.z = c.z; this.balik.push(b); if (b.s !== EFSANE) { const i = this.balik.findIndex(o => o !== b && o.s !== EFSANE); if (i >= 0 && this.balik.length > 11) this.balik.splice(i, 1); } return; }
     if (c.p >= 1) { this.cek = null; p.d = 'kalk'; p.t = 0; this.S.tut[c.b.s]++; const n = Math.round(T.n * (c.temiz ? 1.25 : 1)); this.ray.push({ id: c.b.id, s: c.b.s, n, k: 0, z: INIS.z, y: 0, t: 0 }); this.de('karada', { s: c.b.s, temiz: c.temiz, n, ilk: this.S.tut[c.b.s] === 1 }); }
   }
   baligin(c) { const p = c.p, k = cl(p / .55), y = p < .5 ? 0 : cl((p - .5) / .3); return { x: p < .55 ? lp(c.x, -.9, k) : lp(-.9, INIS.x, (p - .55) / .45), z: lp(c.z, INIS.z, cl(p * 1.2)), y: y * (1.3 + Math.sin(cl((p - .5) / .5) * Math.PI) * 1.2) }; }
